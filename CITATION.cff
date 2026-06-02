@@ -1,0 +1,29 @@
+# This CITATION.cff file lets GitHub render a "Cite this repository" button.
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata from this file."
+title: "spine-literature-bertopic: Pooled BERTopic topic modeling of six spine journals (1978–2026)"
+type: software
+authors:
+  - family-names: Salman
+    given-names: "Samer G."
+  - family-names: Phadke
+    given-names: Rohan
+  - family-names: Tavakkoli
+    given-names: Alireza
+  - family-names: Rizkalla
+    given-names: James
+version: 1.0.0
+# A Zenodo DOI is minted automatically on the first GitHub Release.
+# After it is minted, uncomment + fill in the identifiers and the top-level `doi:`
+# so the "Cite this repository" button resolves to the Zenodo archive.
+# identifiers:
+#   - type: doi
+#     value: "10.5281/zenodo.XXXXXXXX"   # Concept DOI — always resolves to the latest release
+#     description: "Concept DOI — always resolves to the latest release"
+#   - type: doi
+#     value: "10.5281/zenodo.YYYYYYYY"   # Version DOI — pins v1.0.0 exactly
+#     description: "Version DOI — pins v1.0.0 exactly"
+# doi: "10.5281/zenodo.XXXXXXXX"
+repository-code: "https://github.com/samersalman/spine-literature-bertopic"
+license: MIT
+date-released: 2026-06-02

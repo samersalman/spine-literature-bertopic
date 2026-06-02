@@ -1,0 +1,60 @@
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Credentials — NEVER commit
+.env
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# Large data and model files — re-generate with pipeline
+data/raw/
+data/processed/
+data/embeddings/
+outputs/models/
+
+# Generated outputs (optional — commit if you want to share results)
+# outputs/figures/
+# outputs/tables/
+# outputs/reports/
+# outputs/vosviewer/
+
+# Claude Code session files
+.claude/
+
+# Local-only agent/dev instructions — keep on this machine, do NOT publish
+CLAUDE.md
+
+# macOS
+.DS_Store
+.AppleDouble
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Logs
+*.log
+
+# Hardening: never publish data, outputs, drafts, or working files
+# (defense-in-depth — broadens the entries above; nothing removed)
+data/
+outputs/
+plans/
+*.docx
+*.ris
+**/doc_topics_*.csv
+*.npy
+*.safetensors
+PUBLICATION_TEXT.md
