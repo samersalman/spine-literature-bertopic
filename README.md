@@ -22,7 +22,7 @@ analysis and a traditional bibliometric comparison (VOSviewer).
 4. Classifies each topic's trajectory — **Emerging / Stable / Cold** — by OLS slope on annual share with Benjamini–Hochberg FDR correction (primary window 2013–2025, when all six journals coexist)
 5. Stratifies the pooled model **by journal** to expose editorial specialization
 6. Compares BERTopic topics against **VOSviewer** keyword co-occurrence clusters
-7. Renders publication figures (HTML + static PNG) and assembles a **Methods + Results manuscript** (`.docx`)
+7. Renders publication figures (HTML + static PNG) and exports publication tables
 
 ---
 
@@ -62,7 +62,7 @@ Phase-by-phase commands and the exact PubMed queries live in `run_pipeline.sh` a
 source journals carry the keys `SPINE`, `EUR_SPINE`, `SPINE_J`, `JNS_SPINE`,
 `GLOBAL_SPINE`, and `SPINE_DEF`.
 
-### Journal breakdown, figures, and manuscript
+### Journal breakdown and figures
 
 ```bash
 # Stratify the pooled model by journal (tables + fig8–fig10)
@@ -73,9 +73,6 @@ python src/05_visualization/generate_figures.py --journal ALL
 
 # Static PNG figures for Word (kaleido)
 python src/05_visualization/render_figures_png_ALL.py
-
-# Assemble the Methods + Results manuscript (.docx)
-python src/07_manuscript/build_allspine_manuscript.py
 ```
 
 ---
@@ -100,10 +97,9 @@ python src/07_manuscript/build_allspine_manuscript.py
 │   ├── 04_analysis/              Temporal trends, validation, journal breakdown
 │   ├── 05_visualization/         Figures (HTML + PNG) + tables
 │   ├── 06_vosviewer/             VOSviewer comparison export
-│   ├── 07_manuscript/            Manuscript build (prose, table/figure embed, styling)
-│   └── utils/                    Shared coherence/evaluation helpers
+│   └── utils/                    Topic names + coherence/evaluation helpers
 ├── data/        (git-ignored)    raw / processed / embeddings — regenerable
-└── outputs/     (git-ignored)    models, figures, tables, reports, manuscript
+└── outputs/     (git-ignored)    models, figures, tables, reports
 ```
 
 ---

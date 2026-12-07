@@ -8,13 +8,15 @@ This is a POOLED multi-journal corpus. The six source journals entered PubMed in
 very different years (Spine ~1976 -> Spine Deformity ~2013). In a single pooled
 denominator a topic can look spuriously "rising" purely because a journal joined
 the pool later (a compositional / Simpson's-paradox artifact). To separate real
-field trends from composition artifacts, the analysis is run in FIVE layers:
+field trends from composition artifacts, the analysis is run in SIX layers:
 
     1. primary2013     ALL journals, 2013->last-complete  (formal classification)
     2. sens2011        ALL journals, 2011->last-complete  (entry sensitivity)
     3. cohortSpineESJ  fixed cohort {SPINE, EUR_SPINE}, full span (composition-proof)
     4. withinjournal   each journal over its own span, BH-FDR within journal
     5. fullrange       ALL journals, min-year->last-complete (descriptive only)
+    6. fourjournal2004 {SPINE, EUR_SPINE, SPINE_J, JNS_SPINE}, 2004->last-complete
+                       (longer shared window without GLOBAL_SPINE and SPINE_DEF)
 
 Two correctness fixes vs. the single-journal original:
     FIX 1 - data-derived regression window + drop the partial current year.
@@ -31,6 +33,7 @@ Outputs:
     outputs/tables/temporal_trends_ALL_cohortSpineESJ.csv
     outputs/tables/temporal_trends_ALL_withinjournal.csv
     outputs/tables/temporal_trends_ALL_fullrange.csv
+    outputs/tables/temporal_trends_ALL_fourjournal2004.csv
     outputs/tables/topics_over_time_ALL.csv
 """
 
@@ -57,6 +60,9 @@ TREND_ORDER = {"Emerging": 0, "Hot": 1, "Stable": 2, "Cold": 3}
 
 # Fixed-cohort layer: journals present from the start of the pooled corpus.
 COHORT_SPINE_ESJ = ["SPINE", "EUR_SPINE"]
+
+# Four-journal layer: all four are present from 2004 (JNS Spine entry).
+COHORT_FOUR_JOURNAL = ["SPINE", "EUR_SPINE", "SPINE_J", "JNS_SPINE"]
 
 # ── Trend Classification ───────────────────────────────────────────────────────
 
@@ -376,7 +382,7 @@ def run_temporal_analysis(journal: str = "ALL"):
     if not has_journal_key:
         logger.error(
             "Column 'journal_key' is missing from doc_topics — cannot run the "
-            "fixed-cohort (cohortSpineESJ) or within-journal layers. Re-run "
+            "fixed-cohort (cohortSpineESJ), within-journal or four-journal layers. Re-run "
             "src/01_data_collection/fetch_pubmed.py, which tags each record with "
             "journal_key, then rebuild doc_topics. Producing layers 1, 2 and 5 only."
         )
@@ -442,6 +448,20 @@ def run_temporal_analysis(journal: str = "ALL"):
     if fullrange is not None:
         fullrange["descriptive_only"] = True
         fullrange.to_csv(OUTPUT_TABLES / "temporal_trends_ALL_fullrange.csv", index=False)
+
+    # 6. SENSITIVITY (four journals) — the shared window that opens in 2004 once
+    #    GLOBAL_SPINE and SPINE_DEF are excluded, 2004 -> last-complete.
+    if has_journal_key:
+        _run_layer(
+            doc_topics, topic_info, llm_labels,
+            name="four_journal_2004",
+            suffix="fourjournal2004",
+            df_subset=doc_topics[doc_topics["journal_key"].isin(COHORT_FOUR_JOURNAL)],
+            min_year=2004,
+            max_year=None,
+        )
+    else:
+        logger.warning("Skipping four_journal_2004 layer (no journal_key column).")
 
     # ── Summary log (PRIMARY spec) ─────────────────────────────────────────────
     if primary is not None:

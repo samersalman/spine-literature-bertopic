@@ -58,3 +58,6 @@ plans/
 *.npy
 *.safetensors
 PUBLICATION_TEXT.md
+
+# Manuscript build scripts stay local
+src/07_manuscript/

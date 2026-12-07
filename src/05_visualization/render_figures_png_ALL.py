@@ -80,14 +80,14 @@ REQUIRED_STEMS = [
 # Per-figure (width, height) overrides applied AFTER the source function builds
 # the figure (these win over whatever the source function set). Chosen for 37
 # topics so labels do not collide; figures embed ~6.5" wide in Word.
-#   - fig2: 20 topics x 10 words each -> very tall, needs lots of height + width
+#   - fig2: 20 topics x 10 words, 3 columns x 7 rows -> very tall, needs lots of height + width
 #   - fig7: hierarchy dendrogram -> tall enough for 37 readable leaf labels
 #   - fig4 / fig8: row-per-topic heatmaps -> height scales with row count
 #     (handled inside source fns as len(rows)*20+offset; we still set width and
 #      enforce a floor height so kaleido renders a sane canvas)
 SIZE_OVERRIDES = {
     "fig1_topic_map": dict(width=1100, height=900),
-    "fig2_top_words": dict(width=1500, height=2400),
+    "fig2_top_words": dict(width=2400, height=3600),  # 3 cols x 7 rows; widened 1500->2400 + taller so panels/titles/x-ticks are well spread out
     "fig3_topics_over_time": dict(width=1300, height=850),
     "fig4_temporal_heatmap": dict(width=1200),               # height set by source (len*20+100); floored below
     "fig5_topic_sizes": dict(width=1200, height=700),
@@ -103,6 +103,21 @@ MIN_HEIGHT_FLOOR = {
     "fig4_temporal_heatmap": 900,
     "fig8_journal_topic_heatmap": 900,
     "fig10_hot_topic_journal_stack": 450,
+}
+
+# Top margin (px, pre-scale) applied after the baked-in title is stripped. Tight
+# by default so the freed title strip is reclaimed; fig2 needs headroom because
+# its multi-line subplot titles are anchored at the top edge and grow upward into
+# the margin (clipping otherwise). Top margin is INSIDE the canvas, so changing
+# it does NOT change width/height / aspect ratio.
+DEFAULT_TOP_MARGIN = 10
+TOP_MARGIN_OVERRIDES = {
+    "fig2_top_words": 190,
+    # fig3's journal entry-year markers are top-anchored annotations ("Spine",
+    # "Eur Spine J", ...) sitting at the plot's top edge; the tight default
+    # margin clips them. Add headroom (inside the canvas, so width/height and
+    # aspect ratio are unchanged).
+    "fig3_topics_over_time": 55,
 }
 
 
@@ -184,6 +199,20 @@ def _apply_overrides_and_write(stem: str, fig: go.Figure) -> Path:
 
     if over:
         fig.update_layout(**over)
+
+    # ── (Step 4) Remove the baked-in plot title from ALL 10 figures and reclaim
+    # the freed strip via a tight top margin. Word captions carry the
+    # description, so no on-figure title is wanted. This must NOT change
+    # width/height (only title + top margin), so aspect ratios are preserved.
+    # margin_t updates ONLY the top component (leaves l/r/b as set by the source).
+    #
+    # fig2's subplot titles are top-anchored annotations (y=1, yanchor=bottom)
+    # that grow upward INTO the top margin; a 3-line wrapped title needs headroom
+    # or its upper lines clip off-canvas. Give it a larger top margin (still
+    # inside the fixed canvas, so width/height are unchanged). All others get the
+    # tight value since they have no top-anchored content.
+    top_margin = TOP_MARGIN_OVERRIDES.get(stem, DEFAULT_TOP_MARGIN)
+    fig.update_layout(title=None, title_text=None, margin_t=top_margin)
 
     out_path = PNG_DIR / f"{stem}_{JOURNAL}.png"
     fig.write_image(str(out_path), scale=SCALE)

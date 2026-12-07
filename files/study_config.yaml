@@ -106,6 +106,7 @@ temporal:
   #   - fixed_cohort: SPINE + EUR_SPINE only, full year range (longest-running journals)
   #   - within_journal: per-journal decomposition of the pooled trends
   #   - descriptive: full-range, all journals (descriptive only, no regression)
+  #   - four_journal: SPINE, EUR_SPINE, SPINE_J, JNS_SPINE from 2004
   # The partial/incomplete final year is excluded from all regression-based trend tests.
   layered_windows:
     primary_start: 2013
